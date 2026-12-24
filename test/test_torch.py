@@ -9922,6 +9922,21 @@ class TestTorch(TestCase):
         self.assertRaises(TypeError,
                           lambda: torch.isclose(x, x, torch.tensor(1.5), torch.tensor(1., requires_grad=True)).all())
 
+    def test_shape_argument_index_protocol(self):
+        class Index:
+            def __init__(self, value):
+                self.value = value
+
+            def __index__(self):
+                return self.value
+
+        x = torch.arange(6)
+        expected = x.view(2, 3)
+        self.assertEqual(x.view((Index(2), 3)), expected)
+        self.assertEqual(x.view(Index(2), 3), expected)
+        with self.assertRaisesRegex(TypeError, "received an invalid combination of arguments"):
+            x.view(Index(2.0), 3)
+
     def test_parsing_intlist(self):
         #  parse with integer variables
         self.assertEqual(torch.Size([3, 4]), torch.ones((torch.tensor(3), torch.tensor(4))).shape)

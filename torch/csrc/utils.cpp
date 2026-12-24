@@ -34,6 +34,11 @@ bool THPUtils_checkIndex(PyObject* obj) {
   if (torch::is_symint(py::handle(obj))) {
     return true;
   }
+  // Avoid creating and clearing a TypeError when probing non-index arguments
+  // such as a shape tuple. An __index__ method can still fail when called.
+  if (!PyIndex_Check(obj)) {
+    return false;
+  }
   torch::jit::tracer::NoWarn no_warn_guard;
   auto index = THPObjectPtr(PyNumber_Index(obj));
   if (!index) {
